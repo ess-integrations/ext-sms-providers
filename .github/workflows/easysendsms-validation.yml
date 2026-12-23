@@ -1,0 +1,23 @@
+name: Validate easysendsms provider
+on:
+  push:
+    branches: [easysendsms-validation]
+permissions:
+  contents: read
+jobs:
+  php:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: PHP version and syntax checks
+        run: |
+          php --version
+          php -m | grep -ix curl
+          find src/files/custom/Espo/Modules/SmsProviders/Easysendsms tests/unit/Espo/Modules/SmsProviders/Easysendsms -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Provider unit tests (mocked transport)
+        run: |
+          phpunit --version
+          phpunit --bootstrap tests/easysendsms-bootstrap.php tests/unit/Espo/Modules/SmsProviders/Easysendsms/EasysendsmsTest.php
